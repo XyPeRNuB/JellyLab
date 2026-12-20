@@ -11,9 +11,11 @@
   --hlc-line-2: rgba(255, 255, 255, .15);
   --hlc-text: #f1f1f4;
   --hlc-muted: #9898a4;
-  --hlc-red: #e5233b;
+  /* accent: change --hlc-rgb (and the two colours under it) to recolour the whole theme */
+  --hlc-rgb: 229, 35, 59;
+  --hlc-red: rgb(var(--hlc-rgb));
   --hlc-red-2: #ff4157;
-  --hlc-red-glow: rgba(229, 35, 59, .55);
+  --hlc-red-glow: rgba(var(--hlc-rgb), .55);
   --hlc-radius: 12px;
   --hlc-bar: 62px;
   --hlc-gutter: max(3.3%, 20px);
@@ -23,8 +25,8 @@
 html {
   background-color: var(--hlc-bg) !important;
   background-image:
-    radial-gradient(900px 420px at 50% -140px, rgba(229, 35, 59, .13), transparent 70%),
-    radial-gradient(700px 500px at 100% 0, rgba(229, 35, 59, .05), transparent 70%) !important;
+    radial-gradient(900px 420px at 50% -140px, rgba(var(--hlc-rgb), .13), transparent 70%),
+    radial-gradient(700px 500px at 100% 0, rgba(var(--hlc-rgb), .05), transparent 70%) !important;
   background-attachment: fixed !important;
 }
 body, .skinBody { background: transparent !important; }
@@ -79,22 +81,24 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a.MuiButton-root.hlc-a
   color: #fff !important; font-weight: 900; font-size: 1.08rem; letter-spacing: .06em; white-space: nowrap;
 }
 .hlc-logo::before {
-  content: ""; width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 8px rgba(229, 35, 59, .6));
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4d63'/%3E%3Cstop offset='1' stop-color='%23b5122a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M16 2 30 28H21.5L16 17.5 10.5 28H2z'/%3E%3Cpath fill='%23fff' opacity='.9' d='M16 21.5 18.6 26.5h-5.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: ""; width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 8px var(--hlc-red-glow));
+  background: linear-gradient(180deg, var(--hlc-red-2), var(--hlc-red) 70%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M16 2 30 28H21.5L16 17.5 10.5 28H2zm0 19.5-2.6 5h5.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M16 2 30 28H21.5L16 17.5 10.5 28H2zm0 19.5-2.6 5h5.2z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .hlc-search {
   display: flex; align-items: center; gap: 8px; width: 230px; height: 34px; padding: 0 12px;
   border-radius: 9px; background: rgba(255, 255, 255, .05); border: 1px solid var(--hlc-line);
   color: var(--hlc-muted); transition: border-color .2s, background .2s, width .25s; margin-right: 4px;
 }
-.hlc-search:focus-within { border-color: rgba(229, 35, 59, .6); background: rgba(255, 255, 255, .08); width: 290px; }
+.hlc-search:focus-within { border-color: rgba(var(--hlc-rgb), .6); background: rgba(255, 255, 255, .08); width: 290px; }
 .hlc-search svg { width: 15px; height: 15px; flex: none; opacity: .8; }
 .hlc-search input { all: unset; flex: 1; min-width: 0; color: var(--hlc-text); font-size: .84rem; }
 .hlc-search input::placeholder { color: var(--hlc-muted); }
 .hlc-has-search header.MuiAppBar-root a[aria-label="Search"] { display: none !important; }
 header.MuiAppBar-root .MuiIconButton-root, header.MuiAppBar-root .headerButton { color: #cfcfd8 !important; border-radius: 9px !important; }
 header.MuiAppBar-root .MuiIconButton-root:hover, header.MuiAppBar-root .headerButton:hover { background: rgba(255, 255, 255, .07) !important; color: #fff !important; }
-header.MuiAppBar-root .MuiAvatar-root { width: 32px !important; height: 32px !important; background: linear-gradient(135deg, #3a3a44, #202027) !important; box-shadow: 0 0 0 2px rgba(229, 35, 59, .55); }
+header.MuiAppBar-root .MuiAvatar-root { width: 32px !important; height: 32px !important; background: linear-gradient(135deg, #3a3a44, #202027) !important; box-shadow: 0 0 0 2px rgba(var(--hlc-rgb), .55); }
 @media (max-width: 900px) {
   .hlc-search { width: 36px; padding: 0 10px; }
   .hlc-search input { display: none; }
@@ -258,6 +262,29 @@ header.MuiAppBar-root .MuiAvatar-root { width: 32px !important; height: 32px !im
 .itemProgressBarForeground { background: var(--hlc-red) !important; box-shadow: 0 0 8px var(--hlc-red); }
 .itemProgressBar { background: rgba(255, 255, 255, .2) !important; height: 3px !important; }
 .section0 .cardText { display: none; }
+
+/* MUI buttons (library toolbar "Play All", shuffle, dialogs) */
+.MuiButton-contained, .MuiButtonGroup-root .MuiButton-contained, .MuiButton-containedPrimary {
+  background: var(--hlc-red) !important; color: #fff !important; box-shadow: 0 8px 22px -10px var(--hlc-red-glow) !important;
+  text-transform: none !important; font-weight: 700 !important;
+}
+.MuiButton-contained:hover { background: var(--hlc-red-2) !important; }
+.MuiButtonGroup-root .MuiButton-contained:not(:last-of-type) { border-right-color: rgba(0, 0, 0, .25) !important; }
+.MuiButton-outlined { border-color: var(--hlc-line-2) !important; color: #fff !important; }
+.MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track { background-color: var(--hlc-red) !important; }
+.MuiSwitch-switchBase.Mui-checked { color: var(--hlc-red-2) !important; }
+.MuiCircularProgress-root, .MuiLinearProgress-bar { color: var(--hlc-red) !important; }
+.MuiLinearProgress-bar { background-color: var(--hlc-red) !important; }
+
+/* empty favourites */
+.hlc-empty { display: grid; place-items: center; text-align: center; padding: 14vh 20px; color: var(--hlc-muted); }
+.hlc-empty-icon {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 18px;
+  background: rgba(var(--hlc-rgb), .12); color: var(--hlc-red-2); box-shadow: 0 0 40px -6px var(--hlc-red-glow);
+}
+.hlc-empty-icon svg { width: 28px; height: 28px; }
+.hlc-empty h2 { color: #fff; font-size: 1.3rem; font-weight: 800; margin: 0 0 6px; }
+.hlc-empty p { margin: 0; font-size: .92rem; max-width: 380px; line-height: 1.5; }
 
 /* -------------------------------------------------- details / forms -- */
 .itemName, .parentNameLast { font-weight: 900 !important; letter-spacing: -.02em !important; }

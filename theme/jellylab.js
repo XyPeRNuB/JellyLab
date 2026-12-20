@@ -17,7 +17,8 @@
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>',
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
     right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   }
   const FIELDS = 'BackdropImageTags,Overview,Genres,ProductionYear,RunTimeTicks,ChildCount,OfficialRating,CommunityRating,ImageTags,UserData,ParentBackdropImageTags'
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -131,7 +132,7 @@
     } catch { return }
     const fav = it.UserData.IsFavorite
     btn.classList.toggle('is-fav', fav)
-    btn.innerHTML = (fav ? ICON.check : ICON.plus) + 'My List'
+    btn.innerHTML = (fav ? ICON.heart : ICON.plus) + 'Favorite'
   }
 
   /* ---------------------------------------------------------- hero -- */
@@ -173,7 +174,7 @@
         ${it.Overview ? `<div class="hlc-overview">${esc(it.Overview)}</div>` : ''}
         <div class="hlc-actions">
           <button class="hlc-btn primary" data-act="play">${ICON.play}Watch now</button>
-          <button class="hlc-btn${fav ? ' is-fav' : ''}" data-act="fav">${fav ? ICON.check : ICON.plus}My List</button>
+          <button class="hlc-btn${fav ? ' is-fav' : ''}" data-act="fav">${fav ? ICON.check : ICON.plus}Favorite</button>
           <button class="hlc-btn more" data-act="info">${ICON.info}More info</button>
         </div>
       </div>
@@ -332,12 +333,31 @@
     }
   }
 
+  /* ------------------------------------------------- empty favourites -- */
+  let favCheck = 0
+  function checkFavorites() {
+    const page = document.querySelector('.homePage:not(.hide)')
+    const tab = page && page.querySelector('.tabContent.is-active[data-index="1"]')
+    document.querySelectorAll('.hlc-empty').forEach((e) => { if (!tab || !tab.contains(e)) e.remove() })
+    if (!tab) { favCheck = 0; return }
+    if (tab.querySelector('.card')) { tab.querySelectorAll('.hlc-empty').forEach((e) => e.remove()); return }
+    if (tab.querySelector('.hlc-empty')) return
+    if (!favCheck) favCheck = Date.now()
+    if (Date.now() - favCheck < 2500) { setTimeout(schedule, 600); return }
+    const box = document.createElement('div')
+    box.className = 'hlc-empty'
+    box.innerHTML = `<div><div class="hlc-empty-icon">${ICON.heart}</div><h2>No favorites yet</h2>
+      <p>Press <b>Favorite</b> on anything in the spotlight, or the heart on any title, and it shows up here.</p></div>`
+    tab.prepend(box)
+  }
+
   /* ------------------------------------------------------------- loop -- */
   let queued = false
   function tick() {
     queued = false
     try { decorateHeader() } catch (e) { console.warn('[hlc] header', e) }
     ensureHome()
+    try { checkFavorites() } catch (e) { console.warn('[hlc] favorites', e) }
   }
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(tick) } }
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true })
