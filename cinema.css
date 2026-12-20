@@ -1,0 +1,275 @@
+/* Home Lab Cinema — our own Jellyfin theme (2026-12-20)
+   Dark, warm amber glow, glass top bar, poster carousel on the home page (cinema.js). */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --hlc-bg: #0a0a0d;
+  --hlc-panel: #14151a;
+  --hlc-panel-2: #1b1c22;
+  --hlc-line: rgba(255, 255, 255, .08);
+  --hlc-line-2: rgba(255, 255, 255, .14);
+  --hlc-text: #ededf2;
+  --hlc-muted: #9b9ba8;
+  --hlc-accent: #f2b544;
+  --hlc-accent-soft: rgba(242, 181, 68, .16);
+  --hlc-radius: 14px;
+  --hlc-bar: 64px;
+}
+
+/* ---------------------------------------------------------------- base -- */
+html {
+  background-color: var(--hlc-bg) !important;
+  background-image: radial-gradient(1200px 520px at 50% -120px, rgba(242, 181, 68, .07), transparent 70%) !important;
+  background-attachment: fixed !important;
+}
+body, .skinBody { background: transparent !important; }
+.backgroundContainer:not(.withBackdrop) { background-color: transparent !important; }
+.backgroundContainer.withBackdrop { background: linear-gradient(180deg, rgba(10, 10, 13, .55), rgba(10, 10, 13, .92) 60%, var(--hlc-bg)) !important; opacity: 1 !important; }
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  color: var(--hlc-text);
+}
+body :not(.material-icons):not([class*="material-icons"]):not(.material-symbols-outlined):not(code):not(pre) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; }
+::selection { background: var(--hlc-accent); color: #111; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-radius: 10px; border: 2px solid var(--hlc-bg); }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .22); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ------------------------------------------------------------- top bar -- */
+header.MuiAppBar-root, .skinHeader {
+  background: rgba(12, 12, 16, .72) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
+  backdrop-filter: saturate(140%) blur(18px);
+  border-bottom: 1px solid var(--hlc-line) !important;
+  box-shadow: none !important;
+}
+header.MuiAppBar-root .MuiToolbar-root {
+  min-height: var(--hlc-bar) !important;
+  display: flex !important; align-items: center; gap: 14px;
+  padding-left: max(3.3%, 20px) !important; padding-right: max(3.3%, 20px) !important;
+}
+/* nav: brand on the left, pills in the middle */
+header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root {
+  flex: 1 1 auto; display: flex !important; align-items: center; gap: 4px !important;
+  justify-content: center; position: relative; min-width: 0;
+}
+header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a.MuiButton-root {
+  color: var(--hlc-muted) !important; text-transform: none !important;
+  font-size: .9rem !important; font-weight: 500 !important; letter-spacing: 0 !important;
+  border-radius: 10px !important; padding: 6px 14px !important; min-height: 34px;
+  background: transparent !important; box-shadow: none !important;
+  transition: background .2s, color .2s;
+}
+header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:hover { background: rgba(255, 255, 255, .06) !important; color: var(--hlc-text) !important; }
+header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a.MuiButton-root.hlc-active {
+  background: rgba(255, 255, 255, .1) !important; color: #fff !important;
+  box-shadow: inset 0 0 0 1px var(--hlc-line);
+}
+header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon svg { font-size: 1.05rem; }
+/* Jellyfin's own logo link is hidden; our logo sits at the far left of the bar */
+header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a.MuiButton-root.hlc-brand { display: none !important; }
+header.MuiAppBar-root .MuiToolbar-root > .hlc-logo { order: -10 !important; }
+header.MuiAppBar-root .MuiToolbar-root > .je-header-actions-host { order: 5 !important; }
+header.MuiAppBar-root .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) { order: 10 !important; margin: 0 !important; }
+.hlc-logo {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none !important;
+  color: #fff !important; font-weight: 800; font-size: 1.02rem; letter-spacing: .04em; white-space: nowrap; flex: none;
+}
+.hlc-logo::before {
+  content: ""; width: 26px; height: 26px; display: block;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M16 2 28 9v4l-12-7L6 11.8v8.4L16 26l12-6.8V23l-12 7-12-7V9z'/%3E%3Cpath fill='%23f2b544' d='m16 10 7 4v4l-7-4-3 1.7v4.6L16 22l7-4v4l-7 4-7-4V14z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* fake search box that opens Jellyfin search */
+.hlc-search {
+  display: flex; align-items: center; gap: 8px; width: 220px; height: 36px; padding: 0 12px;
+  border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid var(--hlc-line);
+  color: var(--hlc-muted); transition: border-color .2s, background .2s, width .25s;
+}
+.hlc-search:focus-within { border-color: var(--hlc-line-2); background: rgba(255, 255, 255, .08); width: 280px; }
+.hlc-search svg { width: 16px; height: 16px; flex: none; opacity: .8; }
+.hlc-search input {
+  all: unset; flex: 1; min-width: 0; color: var(--hlc-text); font-size: .88rem;
+}
+.hlc-search input::placeholder { color: var(--hlc-muted); }
+.hlc-has-search header.MuiAppBar-root a[aria-label="Search"] { display: none !important; }
+header.MuiAppBar-root .MuiIconButton-root, header.MuiAppBar-root .headerButton { color: #cfcfd8 !important; border-radius: 10px !important; }
+header.MuiAppBar-root .MuiIconButton-root:hover, header.MuiAppBar-root .headerButton:hover { background: rgba(255, 255, 255, .07) !important; color: #fff !important; }
+header.MuiAppBar-root .MuiAvatar-root { width: 34px !important; height: 34px !important; background: linear-gradient(135deg, #3a3b45, #24252c) !important; box-shadow: 0 0 0 2px var(--hlc-line-2); }
+@media (max-width: 900px) {
+  .hlc-search { width: 40px; padding: 0 11px; }
+  .hlc-search input { display: none; }
+  header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root { justify-content: flex-end; }
+  .hlc-logo span { display: none; }
+}
+
+/* -------------------------------------------------- old plugin banner off -- */
+.hlc-on .featured-root, .hlc-on .featured-bootstrap-placeholder { display: none !important; }
+.hlc-on #homeTab.featured-hero-page, .hlc-on #homeTab.featured-bootstrap-hero-page { margin-top: 0 !important; }
+
+/* ------------------------------------------------------ poster carousel -- */
+.hlc-flow {
+  position: relative; margin: 8px 0 26px; padding: 26px 0 6px; user-select: none; -webkit-user-select: none;
+  --card-h: min(56vh, 520px); --card-w: calc(var(--card-h) * .667);
+}
+.hlc-flow-glow {
+  position: absolute; left: 50%; top: 46%; width: calc(var(--card-w) * 2.4); height: calc(var(--card-h) * 1.1);
+  transform: translate(-50%, -50%); pointer-events: none; filter: blur(40px); opacity: .7;
+  background: radial-gradient(closest-side, var(--hlc-glow, rgba(242, 181, 68, .5)), transparent 75%);
+  transition: background .8s;
+}
+.hlc-flow-stage { position: relative; height: calc(var(--card-h) + 20px); perspective: 1600px; }
+.hlc-card {
+  position: absolute; left: 50%; top: 0; width: var(--card-w); height: var(--card-h);
+  margin-left: calc(var(--card-w) / -2);
+  border-radius: 18px; padding: 8px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+  border: 1px solid var(--hlc-line-2);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 0, 0, .4);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .6s, filter .6s;
+  will-change: transform;
+}
+.hlc-card-inner { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #111; }
+.hlc-card img.hlc-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hlc-card img.hlc-poster.is-backdrop { object-position: 50% 20%; transform: scale(1.02); }
+.hlc-card-inner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 38%, rgba(6, 6, 9, .55) 62%, rgba(6, 6, 9, .95) 100%);
+}
+.hlc-card-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 16px 18px; text-align: center; }
+.hlc-card-title {
+  font-weight: 800; font-size: clamp(1.15rem, 1.9vw, 1.75rem); line-height: 1.05; text-transform: uppercase;
+  letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .7);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hlc-card-logo { max-width: 88%; max-height: 110px; object-fit: contain; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .7)); margin: 0 auto; display: block; }
+.hlc-card-meta { margin-top: 8px; font-size: .8rem; color: #c9c9d3; opacity: 0; transition: opacity .4s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hlc-card-actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; }
+.hlc-card.is-center .hlc-card-meta, .hlc-card.is-center .hlc-card-actions { opacity: 1; transform: none; }
+.hlc-card:not(.is-center) .hlc-card-actions { pointer-events: none; }
+.hlc-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 9px;
+  font: 600 .85rem/1 Inter, sans-serif; color: #fff; cursor: pointer;
+  background: rgba(20, 20, 26, .72); border: 1px solid var(--hlc-line-2);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .2s, border-color .2s, transform .15s;
+}
+.hlc-btn:hover { background: rgba(40, 40, 48, .85); border-color: rgba(255, 255, 255, .28); }
+.hlc-btn:active { transform: scale(.97); }
+.hlc-btn.primary { background: #fff; color: #111; border-color: #fff; }
+.hlc-btn.primary:hover { background: #f1f1f4; }
+.hlc-btn svg { width: 15px; height: 15px; }
+.hlc-btn.is-fav svg { color: var(--hlc-accent); }
+.hlc-hint {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3;
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 9px;
+  background: rgba(20, 20, 26, .7); border: 1px solid var(--hlc-line-2); color: #fff; font-size: .85rem; font-weight: 500;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .25s; pointer-events: none;
+}
+.hlc-card.is-near:hover .hlc-hint { opacity: 1; }
+.hlc-arrow {
+  position: absolute; top: calc(var(--card-h) / 2 + 26px); transform: translateY(-50%); z-index: 50;
+  width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; cursor: pointer;
+  background: rgba(20, 20, 26, .7); border: 1px solid var(--hlc-line-2); color: #fff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .2s;
+}
+.hlc-arrow:hover { background: rgba(44, 44, 52, .9); }
+.hlc-arrow.prev { left: max(3.3%, 20px); }
+.hlc-arrow.next { right: max(3.3%, 20px); }
+.hlc-arrow svg { width: 20px; height: 20px; }
+.hlc-flow-foot { position: relative; text-align: center; margin-top: 18px; }
+.hlc-dots { display: flex; gap: 8px; justify-content: center; }
+.hlc-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .22); border: 0; padding: 0; cursor: pointer; transition: background .3s, transform .3s; }
+.hlc-dot.on { background: var(--hlc-accent); transform: scale(1.25); box-shadow: 0 0 10px var(--hlc-accent); }
+.hlc-count { margin-top: 12px; font-size: .9rem; color: #fff; font-weight: 600; letter-spacing: .04em; }
+.hlc-count span { color: var(--hlc-muted); font-weight: 400; }
+.hlc-tip { margin-top: 6px; font-size: .75rem; color: var(--hlc-muted); }
+@media (max-width: 700px) {
+  .hlc-flow { --card-h: min(52vh, 420px); }
+  .hlc-arrow { display: none; }
+  .hlc-tip { display: none; }
+}
+
+/* ------------------------------------------------------ rows and cards -- */
+.homeSectionsContainer, .tabContent .verticalSection { position: relative; }
+.sectionTitle, .sectionTitle-cards, h2.sectionTitle {
+  font-weight: 700 !important; font-size: 1.3rem !important; letter-spacing: -.01em !important; color: #fff !important;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.verticalSection > .sectionTitleContainer .sectionTitle::before, .verticalSection > .sectionTitle::before {
+  content: ""; width: 4px; height: 1.05em; border-radius: 4px; background: var(--hlc-accent);
+  box-shadow: 0 0 12px rgba(242, 181, 68, .6);
+}
+.sectionTitleContainer a.sectionTitleTextButton, .sectionTitle-link { color: inherit !important; }
+.sectionTitleContainer .material-icons, .sectionTitleContainer svg { color: var(--hlc-muted) !important; }
+
+.card .cardBox { border-radius: var(--hlc-radius) !important; background: transparent !important; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.card .cardScalable {
+  border-radius: var(--hlc-radius) !important; overflow: hidden !important;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 0 1px var(--hlc-line);
+  transition: box-shadow .35s, transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.card .cardImageContainer, .card .cardContent, .card .cardPadder { border-radius: var(--hlc-radius) !important; }
+@media (hover: hover) {
+  .card:hover .cardScalable, .card:focus-within .cardScalable {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 22px 40px -14px rgba(0, 0, 0, .9), 0 0 0 1px rgba(242, 181, 68, .55), 0 0 28px -6px rgba(242, 181, 68, .35);
+  }
+}
+.card:focus { outline: none !important; }
+.cardText { color: var(--hlc-muted) !important; font-size: .82rem !important; }
+.cardText-first, .cardText.cardText-first a { color: #fff !important; font-weight: 600 !important; font-size: .92rem !important; }
+.cardOverlayContainer { border-radius: var(--hlc-radius) !important; background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .65)) !important; }
+.countIndicator, .playedIndicator {
+  background: var(--hlc-accent) !important; color: #111 !important; font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
+}
+.itemProgressBarForeground { background: var(--hlc-accent) !important; }
+.itemProgressBar { background: rgba(255, 255, 255, .18) !important; border-radius: 4px; overflow: hidden; height: 4px !important; }
+
+/* library tiles ("My Media") */
+.section0 .card .cardScalable { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 0 1px var(--hlc-line-2); }
+.section0 .cardText { display: none; }
+
+/* -------------------------------------------------- details / lists -- */
+.itemBackdrop { mask-image: linear-gradient(180deg, #000 55%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.detailPagePrimaryContainer, .detailPageContent { background: transparent !important; }
+.itemName, .parentNameLast { font-weight: 800 !important; letter-spacing: -.02em !important; }
+.mainDetailButtons .button-flat, .detailButton { border-radius: 12px !important; background: rgba(255, 255, 255, .06) !important; border: 1px solid var(--hlc-line) !important; }
+.mainDetailButtons .button-flat:hover, .detailButton:hover { background: rgba(255, 255, 255, .12) !important; }
+.mainDetailButtons .btnPlay, .detailButton.btnPlay { background: #fff !important; color: #111 !important; border-color: #fff !important; }
+.listItem { border-radius: 12px; }
+.listItem:hover { background: rgba(255, 255, 255, .04); }
+.emby-button.raised, .raised { border-radius: 10px !important; }
+.button-submit, .emby-button.button-submit { background: var(--hlc-accent) !important; color: #111 !important; font-weight: 700 !important; }
+.emby-input, .emby-select, .emby-textarea { background: var(--hlc-panel-2) !important; border: 1px solid var(--hlc-line) !important; border-radius: 10px !important; }
+.emby-input:focus, .emby-select:focus { border-color: var(--hlc-accent) !important; }
+.dialog, .actionSheet, .MuiPaper-root.MuiMenu-paper, .MuiPopover-paper {
+  background: rgba(22, 23, 29, .96) !important; border: 1px solid var(--hlc-line) !important; border-radius: 14px !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.emby-tab-button-active, .emby-tab-button.emby-tab-button-active { color: #fff !important; }
+.emby-tab-button-active .emby-button-foreground { border-bottom: 2px solid var(--hlc-accent); }
+
+/* ------------------------------------------------- player + plugin UI -- */
+.videoOsdBottom, .osdControls { background: linear-gradient(0deg, rgba(0, 0, 0, .85), transparent) !important; }
+.videoOsdBottom .osdPositionSlider, .mdl-slider { color: var(--hlc-accent) !important; }
+.mdl-slider-background-lower, .sliderBubble { background: var(--hlc-accent) !important; }
+.sliderBubble { color: #111 !important; font-weight: 700; border-radius: 8px !important; }
+/* Intro Skipper / Jellyfin's own "Skip intro" */
+.skip-button, #skipIntro, .skipIntro, button.skip-button, .skipSegment, .skip-segment, .intro-skip, [class*="skipIntro"] {
+  background: rgba(20, 20, 26, .78) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .22) !important;
+  border-radius: 12px !important; font: 700 .95rem Inter, sans-serif !important; padding: .7em 1.3em !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, .5) !important;
+}
+.skip-button:hover, #skipIntro:hover, .skipSegment:hover, .skip-segment:hover { background: #fff !important; color: #111 !important; }
+/* episode list in the player, Jellyfin Enhanced panels, sleep timer menu */
+#popupContainer, .popupContainer, .je-panel, [id^="je-"][role="dialog"], .je-header-launcher-panel, .jellysleep-menu {
+  background: rgba(22, 23, 29, .94) !important; border: 1px solid var(--hlc-line) !important; border-radius: 16px !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.selected .episodeContainer, .episodeContainer.selected, .currentEpisode { box-shadow: inset 0 0 0 2px var(--hlc-accent) !important; border-radius: 12px; }
+
+/* ---------------------------------------------------------- reduced motion -- */
+@media (prefers-reduced-motion: reduce) {
+  .hlc-card, .card .cardScalable, .hlc-card-actions, .hlc-card-meta { transition: none !important; }
+}
