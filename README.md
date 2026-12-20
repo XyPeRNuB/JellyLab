@@ -1,71 +1,88 @@
 # JellyLab
 
-A dark, cinematic theme for the Jellyfin web client: near-black with crimson light, a 3D spotlight carousel on the home page and a Top 10 row.
+**A Jellyfin theme that does what Netflix and Prime don't.**
+
+Streaming apps are built to keep you scrolling. JellyLab is built for the person who owns the library: it tells you what fits the time you have, keeps spoilers out of your way, reminds you where you left off, and shows you your own numbers whenever you want them. All in a dark, cinematic look with light that follows the artwork.
 
 ![JellyLab home page](docs/home.png)
 
-## What it does
+## What the big services don't do
 
-- **Spotlight carousel.** A wide hero card with the title's background art, logo, rating, genres and summary, with **Watch now**, **Favorite** and **More info** buttons. The neighbouring titles tilt away in 3D on both sides. It plays by itself, pauses on hover, and you can swipe it, click the side cards, or use the arrow keys.
-- **Top 10 row.** The best-rated titles in your library, with big outlined numbers.
-- **New top bar.** Logo and name on the left, the menu next to it (a red dot marks the page you're on), and a real search box on the right.
-- **Everything else matches.** Rounded cards with a red glow on hover, wide cards with the title on the picture, red progress bars, buttons, dialogs, the video player, and the Skip Intro button.
-- Plugin pop-ups from Jellyfin Enhanced, Intro Skipper, the in-player episode list and Sleep timer are styled to match.
-- A proper empty screen when Favorites has nothing in it yet.
-- **One accent colour.** Change `--hlc-rgb` to recolour everything (crimson by default).
-- Works on phones: the carousel shrinks and the search box becomes an icon.
+| | Netflix / Prime | JellyLab |
+|---|---|---|
+| **"I've got an hour"** | Scroll and guess | **Tonight** shows what fits in 30 min, 1 hour, 2 hours or the whole evening: how many episodes, and the time you'll be done |
+| **When will this end?** | Not shown | **Done-by times** on everything you're partway through ("18m left · done 10:42 PM") |
+| **Spoilers** | The next 10 episode stills and summaries, right there | **Spoiler Shield** frosts episodes you haven't reached; one click shows them |
+| **Coming back after a break** | You're on your own | **Previously…** recaps the last episode you watched, how long ago, and what's next |
+| **How far into a show am I?** | Hidden | **Show progress** bars on every show card ("7 of 12") |
+| **Your stats** | Once a year, if at all | **Lab Report** any day: hours, streaks, most-binged shows, your genres, night owl or early bird |
+| **Keyboard** | Barely | **Quick jump** with Ctrl K (or /): search everything, Enter to open, Shift+Enter to play |
+| **Your look** | Theirs | **Your accent colour** (per person) and switches for every feature |
+| **Ambience** | Flat | **Ambient light**: the page glows in the colours of whatever's in the spotlight |
+| **Ads, autoplay trailers with sound** | Yes | No. Never. |
 
-<p align="center"><img src="docs/library.png" width="68%" alt="Library"> <img src="docs/phone.png" width="22%" alt="Phone"></p>
+<p align="center">
+  <img src="docs/quick-jump.png" width="49%" alt="Quick jump">
+  <img src="docs/lab-report.png" width="49%" alt="Lab Report">
+</p>
+<p align="center">
+  <img src="docs/recap.png" width="49%" alt="Previously on">
+  <img src="docs/spoiler-shield.png" width="49%" alt="Spoiler Shield">
+</p>
 
-Built for the Jellyfin 10.11 / 12 web client (the new top bar). It replaces the home banner of the *Featured* and *Media Bar* plugins while it's loaded.
+## And the look
+
+- **3D spotlight.** A wide hero card with the title's background art, logo, rating, genres and summary, with **Watch now**, **Favorite**, **Previously** and **More info**. The neighbours tilt away in 3D. It turns by itself, pauses on hover, and you can swipe it, click the side cards or use the arrow keys.
+- **Top 10 row** with big outlined numbers.
+- **A real top bar:** logo, menu with a dot under the page you're on, search, and the JellyLab menu.
+- **Everything matches:** cards with a glow on hover, red progress bars, buttons, dialogs, the sign-in page, the player and the Skip Intro button.
+- **Works on phones.**
+
+<p align="center"><img src="docs/settings.png" width="68%" alt="JellyLab menu"> <img src="docs/phone.png" width="22%" alt="Phone"></p>
 
 ## Install
 
-JellyLab is a stylesheet plus a small script. Jellyfin's *Custom CSS* box can only load the stylesheet, so the script is added by your web server.
+JellyLab is a stylesheet plus a script. Built for the Jellyfin 10.11 / 12 web client.
 
-### nginx (recommended)
+### With Home Lab (easiest)
 
-1. Copy `theme/` to the server: `sudo mkdir -p /var/www/jellylab && sudo cp theme/* /var/www/jellylab/`
-2. Add the blocks from [`nginx/jellylab.conf`](nginx/jellylab.conf) to your nginx site. Set the name shown next to the logo with `data-brand="..."`.
-3. `sudo nginx -t && sudo systemctl reload nginx`, then reload Jellyfin in the browser (Ctrl+F5).
+In [Home Lab](https://github.com/XyPeRNuB/HomeLab), install Jellyfin from the App Store and pick **JellyLab** under *Themes & plugins* (Crimson, Ocean, Emerald, Violet or Amber). Home Lab sets up everything below for you.
 
-The example assumes Jellyfin's Base URL is `/jellyfin` (Dashboard → Networking). Remove any other theme from Dashboard → General → Custom CSS so they don't fight.
+### JavaScript Injector plugin
 
-### Stylesheet only
+1. Dashboard → General → Custom CSS:
+   ```css
+   @import url("https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v2.0.0/theme/jellylab.css");
+   ```
+2. Install **JavaScript Injector** (n00bcodr's plugin repository: `https://raw.githubusercontent.com/n00bcodr/jellyfin-plugins/main/manifest.json`), then add this script in Dashboard → JS Injector:
+   ```js
+   (function () {
+     var s = document.createElement('script');
+     s.src = 'https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v2.0.0/theme/jellylab.js';
+     s.dataset.brand = 'JELLYLAB'; // the name next to the logo
+     document.head.appendChild(s);
+   })();
+   ```
+3. Reload Jellyfin in the browser (Ctrl+F5).
 
-To get just the look without the carousel and Top 10 row, paste this into Dashboard → General → Custom CSS:
+### nginx
 
-```css
-@import url("https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v1.0.1/theme/jellylab.css");
-```
+If Jellyfin sits behind nginx, [`nginx/jellylab.conf`](nginx/jellylab.conf) adds both files to the page without any plugin.
 
-### JavaScript Injector plugin (no web server changes)
+### Other colours for everyone
 
-Install **JavaScript Injector** (n00bcodr's plugin repository), put the stylesheet line above in Custom CSS, and add this script in Dashboard → JS Injector:
-
-```js
-(function () {
-  var s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v1.0.1/theme/jellylab.js';
-  s.dataset.brand = 'JELLYLAB'; // the name next to the logo
-  document.head.appendChild(s);
-})();
-```
-
-[Home Lab](https://github.com/XyPeRNuB/HomeLab) sets all of this up for you: pick **JellyLab** as the theme when installing Jellyfin from its App Store.
-
-### Other colours
-
-Add this after the `@import` line to change the accent (red, green, blue):
+Each person can pick an accent in the JellyLab menu. To change the default for everyone, add this after the `@import` line (red, green, blue):
 
 ```css
 :root { --hlc-rgb: 59, 130, 246; --hlc-red-2: #60a5fa; }
 ```
 
-## Notes
+## Good to know
 
-- Only the web client (browsers and apps that show the web client) picks up the theme. The Android TV, Swiftfin and other native apps draw their own screens.
-- The carousel picks 8 random titles once per browser session, so they don't change every time you go back to Home.
+- Settings (Spoiler Shield, ambient light, accent…) are saved per browser.
+- Only the web client gets the theme, including apps that show it (Jellyfin Media Player, the Android app). Android TV, Swiftfin and other native apps draw their own screens.
+- The spotlight picks 8 random titles once per browser session, so they don't reshuffle every time you go back to Home.
+- Skip Intro needs the [Intro Skipper](https://github.com/intro-skipper/intro-skipper) plugin; JellyLab styles its button.
 
 ## License
 
