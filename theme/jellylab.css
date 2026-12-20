@@ -326,4 +326,3 @@ header.MuiAppBar-root .MuiAvatar-root { width: 32px !important; height: 32px !im
   .hlc-card, .hlc-art, .card .cardScalable, .hlc-info { transition: none !important; }
   .hlc-card.is-center .hlc-progress { animation: none; }
 }
-.hlc-top-head .hlc-h { margin-left: .45em; }

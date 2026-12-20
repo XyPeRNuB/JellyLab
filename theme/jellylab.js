@@ -314,6 +314,24 @@
     const after = rows[1] || rows[0] || hero
     if (after) after.after(el); else target.prepend(el)
     topEl = el
+    alignTop()
+  }
+  // line the Top 10 heading and cards up with the built-in rows (plugins like Home Screen Sections move them)
+  function textLeft(el) {
+    const r = document.createRange()
+    r.selectNodeContents(el)
+    const box = [...r.getClientRects()].find((b) => b.width > 0)
+    return box ? box.left : null
+  }
+  function alignTop() {
+    if (!topEl || !document.body.contains(topEl)) return
+    const h = topEl.querySelector('.hlc-h')
+    const ref = [...document.querySelectorAll('.homeSectionsContainer .verticalSection:not(.hlc-top) .sectionTitle')]
+      .find((t) => t.offsetWidth && textLeft(t) != null)
+    if (!ref || !h) return
+    const cur = parseFloat(h.style.marginLeft) || 0
+    const dx = Math.round(textLeft(ref) - textLeft(h))
+    if (dx) h.style.marginLeft = cur + dx + 'px'
   }
 
   async function ensureHome() {
@@ -357,11 +375,11 @@
     queued = false
     try { decorateHeader() } catch (e) { console.warn('[hlc] header', e) }
     ensureHome()
-    try { checkFavorites() } catch (e) { console.warn('[hlc] favorites', e) }
+    try { checkFavorites(); alignTop() } catch (e) { console.warn('[hlc] favorites', e) }
   }
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(tick) } }
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true })
   window.addEventListener('hashchange', schedule)
-  window.addEventListener('resize', () => requestAnimationFrame(layout))
+  window.addEventListener('resize', () => requestAnimationFrame(() => { layout(); alignTop() }))
   schedule()
 })()

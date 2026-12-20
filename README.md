@@ -36,7 +36,7 @@ The example assumes Jellyfin's Base URL is `/jellyfin` (Dashboard → Networking
 To get just the look without the carousel and Top 10 row, paste this into Dashboard → General → Custom CSS:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v1.0.0/theme/jellylab.css");
+@import url("https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v1.0.1/theme/jellylab.css");
 ```
 
 ### JavaScript Injector plugin (no web server changes)
@@ -46,7 +46,7 @@ Install **JavaScript Injector** (n00bcodr's plugin repository), put the styleshe
 ```js
 (function () {
   var s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v1.0.0/theme/jellylab.js';
+  s.src = 'https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v1.0.1/theme/jellylab.js';
   s.dataset.brand = 'JELLYLAB'; // the name next to the logo
   document.head.appendChild(s);
 })();
