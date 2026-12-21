@@ -115,7 +115,16 @@ header.MuiAppBar-root .MuiAvatar-root { width: 32px !important; height: 32px !im
   position: relative; margin: 6px 0 8px; padding: 22px 0 4px; user-select: none; -webkit-user-select: none; outline: none;
   --w: min(56vw, 880px); --h: calc(var(--w) * .56);
 }
-.hlc-flow-stage { position: relative; height: calc(var(--h) + 24px); perspective: 1500px; perspective-origin: 50% 50%; }
+.hlc-flow-stage { position: relative; height: calc(var(--h) + 24px); perspective: 1500px; perspective-origin: 50% 50%; touch-action: pan-y; cursor: grab; }
+.hlc-flow.is-dragging .hlc-flow-stage { cursor: grabbing; }
+.hlc-flow.is-dragging .hlc-card { transition: none !important; }
+.hlc-flow.is-dragging .hlc-progress { animation: none !important; width: 0 !important; }
+.hlc-flow.is-dragging .hlc-info { opacity: 0 !important; transition: opacity .15s !important; }
+.hlc-flow.is-dragging .hlc-side { opacity: 1 !important; }
+.hlc-flow.is-dragging .hlc-card::after { background: linear-gradient(180deg, transparent 45%, rgba(6, 6, 8, .85)) !important; }
+.hlc-actions { flex-wrap: nowrap; }
+.hlc-actions:has([data-act="recap"]) .hlc-btn.more { display: none; }
+.hlc-card img { -webkit-user-drag: none; user-select: none; }
 .hlc-card {
   position: absolute; left: 50%; top: 0; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2);
   border-radius: 16px; overflow: hidden; cursor: pointer; background: #111;
@@ -202,6 +211,11 @@ header.MuiAppBar-root .MuiAvatar-root { width: 32px !important; height: 32px !im
   .hlc-btn.more { display: none; }
   .hlc-arrow { display: none; }
 }
+
+/* mouse-draggable rows */
+.hlc-top-scroll, .hlc-tn-row { cursor: grab; }
+.hlc-grabbing, .hlc-grabbing * { cursor: grabbing !important; user-select: none !important; }
+.hlc-grabbing .card, .hlc-grabbing a { pointer-events: none; }
 
 /* ------------------------------------------------------------ Top 10 row -- */
 .hlc-top { margin: 6px 0 22px; }

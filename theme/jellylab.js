@@ -10,7 +10,7 @@
 
   // <script src=".../jellylab.js" data-brand="MY SERVER"> sets the name next to the logo
   const BRAND = (document.currentScript && document.currentScript.dataset.brand) || 'JELLYLAB'
-  const COUNT = 8
+  const COUNT = 12 // the spotlight: newest additions, at least 10 when the library has them
   const AUTOPLAY_MS = 8000
   const ICON = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
@@ -22,7 +22,7 @@
     heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   }
-  const FIELDS = 'BackdropImageTags,Overview,Genres,ProductionYear,RunTimeTicks,ChildCount,OfficialRating,CommunityRating,ImageTags,UserData,ParentBackdropImageTags'
+  const FIELDS = 'DateCreated,DateLastContentAdded,BackdropImageTags,Overview,Genres,ProductionYear,RunTimeTicks,ChildCount,OfficialRating,CommunityRating,ImageTags,UserData,ParentBackdropImageTags'
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
   const api = () => window.ApiClient
 
@@ -142,24 +142,21 @@
   let flow = null // { el, items, idx, timer, hover }
   let loading = false
 
+  // newest first: shows by when an episode last arrived, movies by when they were added
+  const addedAt = (it) => new Date(it.Type === 'Series' ? (it.DateLastContentAdded || it.DateCreated) : it.DateCreated).getTime() || 0
   async function heroItems() {
-    const c = api()
-    const uid = c.getCurrentUserId()
-    const key = 'hlc-hero-' + uid
-    let ids = null
-    try { ids = JSON.parse(sessionStorage.getItem(key) || 'null') } catch {}
-    if (ids && ids.length) {
-      const r = await c.getItems(uid, { Ids: ids.join(','), Fields: FIELDS })
-      const byId = new Map(r.Items.map((i) => [i.Id, i]))
-      const items = ids.map((id) => byId.get(id)).filter(Boolean)
-      if (items.length >= 3) return items
-    }
-    const r = await c.getItems(uid, {
-      IncludeItemTypes: 'Series,Movie', Recursive: true, SortBy: 'Random', Limit: COUNT,
-      ImageTypes: 'Backdrop', Fields: FIELDS, EnableImageTypes: 'Primary,Logo,Backdrop,Thumb',
-    })
-    try { sessionStorage.setItem(key, JSON.stringify(r.Items.map((i) => i.Id))) } catch {}
-    return r.Items
+    const q = { Recursive: true, Limit: COUNT, Fields: FIELDS, EnableImageTypes: 'Primary,Logo,Backdrop,Thumb', SortOrder: 'Descending' }
+    const [shows, movies] = await Promise.all([
+      items({ ...q, IncludeItemTypes: 'Series', SortBy: 'DateLastContentAdded,DateCreated' }).catch(() => []),
+      items({ ...q, IncludeItemTypes: 'Movie', SortBy: 'DateCreated' }).catch(() => []),
+    ])
+    return [...shows, ...movies].sort((x, y) => addedAt(y) - addedAt(x)).slice(0, COUNT)
+  }
+  function newBadge(it) {
+    const when = addedAt(it)
+    if (!when) return 'New'
+    const fresh = it.Type === 'Series' && it.DateCreated && when - new Date(it.DateCreated).getTime() > 864e5
+    return `${fresh ? 'New episodes' : 'Just added'} · ${ago(new Date(when))}`
   }
 
   function heroCard(it, i) {
@@ -171,7 +168,7 @@
       <img class="hlc-art" src="${img(it, 'Backdrop', { maxWidth: 1600 })}" alt="" loading="${i < 3 ? 'eager' : 'lazy'}" draggable="false">
       <div class="hlc-side">${logo ? `<img class="hlc-side-logo" src="${logo}" alt="" draggable="false">` : `<div class="hlc-side-title">${esc(it.Name)}</div>`}</div>
       <div class="hlc-info">
-        <span class="hlc-badge">Spotlight · ${kind}${genre}</span>
+        <span class="hlc-badge">${esc(newBadge(it))} · ${kind}</span>
         ${logo ? `<img class="hlc-logo-img" src="${logo}" alt="${esc(it.Name)}" draggable="false">` : `<div class="hlc-title">${esc(it.Name)}</div>`}
         <div class="hlc-chips">${chips(it)}</div>
         ${it.Overview ? `<div class="hlc-overview">${esc(it.Overview)}</div>` : ''}
@@ -186,41 +183,55 @@
     </div>`
   }
 
+  // positions along the wheel for a card |d| places from the centre (fractions blend smoothly while dragging)
+  const WHEEL = [ // [x (card widths), scale, turn (deg), depth (px), brightness, opacity]
+    [0, 1, 0, 0, 1, 1], [0.66, 0.8, 24, -120, 0.55, 1], [1.06, 0.66, 32, -260, 0.32, 1], [1.3, 0.5, 36, -400, 0.2, 0],
+  ]
+  const WHEEL_NARROW = [[0, 1, 0, 0, 1, 1], [0.78, 0.8, 24, -120, 0.55, 1], [1.3, 0.66, 32, -260, 0.32, 1], [1.6, 0.5, 36, -400, 0.2, 0]]
+  function wheelAt(a, narrow) {
+    const t = narrow ? WHEEL_NARROW : WHEEL
+    const i = Math.min(Math.floor(a), t.length - 2)
+    const f = Math.min(1, a - i)
+    return t[i].map((v, k) => v + (t[i + 1][k] - v) * f)
+  }
   function layout() {
     if (!flow) return
-    const { el, items, idx } = flow
-    const n = items.length
+    const { el, items: list } = flow
+    const pos = flow.pos ?? flow.idx
+    const n = list.length
     const card = el.querySelector('.hlc-card')
     const w = card ? card.offsetWidth : 800
     const narrow = window.innerWidth <= 800
     el.querySelectorAll('.hlc-card').forEach((c) => {
       const i = +c.dataset.i
-      let d = i - idx
+      let d = i - pos
+      d = ((d % n) + n) % n
       if (d > n / 2) d -= n
-      if (d < -n / 2) d += n
       const a = Math.abs(d)
       const s = Math.sign(d)
-      let x = 0, scale = 1, rot = 0, z = 0
-      if (a === 1) { x = s * w * (narrow ? 0.78 : 0.66); scale = 0.8; rot = -s * 24; z = -120 }
-      else if (a === 2) { x = s * w * (narrow ? 1.3 : 1.06); scale = 0.66; rot = -s * 32; z = -260 }
-      else if (a > 2) { x = s * w * 1.3; scale = 0.5; rot = -s * 36; z = -400 }
-      c.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${rot}deg) scale(${scale})`
-      c.style.zIndex = String(30 - a * 2)
-      c.style.opacity = a > 2 ? '0' : '1'
-      c.style.filter = a === 0 ? 'none' : `brightness(${a === 1 ? 0.55 : 0.32}) saturate(.85)`
-      c.style.pointerEvents = a > 2 ? 'none' : ''
-      c.classList.toggle('is-center', a === 0)
-      // restart the progress bar on the new centre card
-      const p = c.querySelector('.hlc-progress')
-      if (p && a === 0) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '' }
+      const [x, scale, rot, z, light, op] = a >= 3 ? wheelAt(3, narrow) : wheelAt(a, narrow)
+      c.style.transform = `translate3d(${s * x * w}px, 0, ${z}px) rotateY(${-s * rot}deg) scale(${scale})`
+      c.style.zIndex = String(100 - Math.round(a * 10))
+      c.style.opacity = a > 3 ? '0' : String(op)
+      c.style.filter = a < 0.02 ? 'none' : `brightness(${light.toFixed(3)}) saturate(.85)`
+      c.style.pointerEvents = a > 2.5 ? 'none' : ''
+      c.classList.toggle('is-center', a < 0.5)
+      c.classList.toggle('is-settled', a < 0.02)
+      if (flow.pos == null) {
+        // restart the progress bar on the new centre card
+        const p = c.querySelector('.hlc-progress')
+        if (p && a < 0.5) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '' }
+      }
     })
-    el.querySelectorAll('.hlc-dot').forEach((dot, i) => dot.classList.toggle('on', i === idx))
-    updateAmbient()
+    const on = ((Math.round(pos) % n) + n) % n
+    el.querySelectorAll('.hlc-dot').forEach((dot, i) => dot.classList.toggle('on', i === on))
+    if (flow.pos == null) updateAmbient()
   }
   function go(to) {
     if (!flow) return
     const n = flow.items.length
     flow.idx = ((to % n) + n) % n
+    flow.pos = null
     layout()
     restartTimer()
   }
@@ -253,14 +264,55 @@
     })
     el.addEventListener('mouseenter', () => { flow.hover = true; el.classList.add('is-paused') })
     el.addEventListener('mouseleave', () => { flow.hover = false; el.classList.remove('is-paused') })
-    let sx = null
-    el.addEventListener('pointerdown', (e) => { if (e.button === 0) { sx = e.clientX; flow.dragged = false } })
-    window.addEventListener('pointerup', (e) => {
-      if (sx == null || !flow) return
-      const dx = e.clientX - sx
-      sx = null
-      if (Math.abs(dx) > 45) { flow.dragged = true; go(flow.idx + (dx < 0 ? 1 : -1)); setTimeout(() => flow && (flow.dragged = false), 50) }
+    // drag it like a wheel (finger or mouse); a flick spins past several titles
+    const stage = el.querySelector('.hlc-flow-stage')
+    let drag = null
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('button')) return
+      const w = (el.querySelector('.hlc-card') || {}).offsetWidth || 800
+      drag = { x: e.clientX, y: e.clientY, start: flow.idx, unit: w * (window.innerWidth <= 800 ? 0.78 : 0.66), moved: false, pts: [[e.clientX, performance.now()]], id: e.pointerId }
+      flow.dragged = false
     })
+    window.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const dx = e.clientX - drag.x
+      if (!drag.moved) {
+        if (Math.abs(dx) < 6) return
+        if (Math.abs(e.clientY - drag.y) > Math.abs(dx)) { drag = null; return } // a vertical swipe scrolls the page
+        drag.moved = true
+        el.classList.add('is-dragging')
+        try { stage.setPointerCapture(e.pointerId) } catch {}
+      }
+      flow.pos = drag.start - dx / drag.unit
+      drag.pts.push([e.clientX, performance.now()])
+      if (drag.pts.length > 6) drag.pts.shift()
+      layout()
+    })
+    const end = (e) => {
+      if (!drag || (e && e.pointerId !== drag.id)) return
+      const d = drag
+      drag = null
+      el.classList.remove('is-dragging')
+      if (!d.moved) return
+      flow.dragged = true
+      setTimeout(() => flow && (flow.dragged = false), 60)
+      const [x0, t0] = d.pts[0], [x1, t1] = d.pts[d.pts.length - 1]
+      const v = t1 > t0 ? (x1 - x0) / (t1 - t0) : 0 // px per ms
+      const fling = Math.max(-4, Math.min(4, (-v * 220) / d.unit))
+      go(Math.round(flow.pos + fling))
+    }
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    // trackpad side-swipe or Shift + mouse wheel turns it too
+    let wheelAcc = 0, wheelLock = 0
+    el.addEventListener('wheel', (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0
+      if (!dx) return
+      e.preventDefault()
+      if (Date.now() < wheelLock) return
+      wheelAcc += dx
+      if (Math.abs(wheelAcc) > 40) { go(flow.idx + Math.sign(wheelAcc)); wheelAcc = 0; wheelLock = Date.now() + 260 }
+    }, { passive: false })
     el.tabIndex = 0
     el.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(flow.idx - 1) }
@@ -964,6 +1016,52 @@
       flow.el.style.setProperty('--hlc-amb', c.join(', '))
     }
   }
+
+  /* --------------------------------------- drag any row with the mouse -- */
+  // Phones already swipe; this lets a mouse grab a row and throw it, too.
+  const ROW_SEL = '.hlc-top-scroll, .hlc-tn-row, .emby-scroller, .itemsContainer.scrollX, .scrollX'
+  let rowDrag = null
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    const row = e.target.closest(ROW_SEL)
+    if (!row || row.closest('.hlc-flow') || row.scrollWidth <= row.clientWidth + 4) return
+    rowDrag = { row, x: e.clientX, left: row.scrollLeft, moved: false, pts: [[e.clientX, performance.now()]] }
+  }, true)
+  document.addEventListener('pointermove', (e) => {
+    if (!rowDrag) return
+    const dx = e.clientX - rowDrag.x
+    if (!rowDrag.moved) {
+      if (Math.abs(dx) < 6) return
+      rowDrag.moved = true
+      rowDrag.row.classList.add('hlc-grabbing')
+      rowDrag.snap = rowDrag.row.style.scrollSnapType
+      rowDrag.row.style.scrollSnapType = 'none'
+      rowDrag.row.style.scrollBehavior = 'auto'
+    }
+    rowDrag.row.scrollLeft = rowDrag.left - dx
+    rowDrag.pts.push([e.clientX, performance.now()])
+    if (rowDrag.pts.length > 6) rowDrag.pts.shift()
+  }, true)
+  document.addEventListener('pointerup', () => {
+    const d = rowDrag
+    rowDrag = null
+    if (!d || !d.moved) return
+    d.row.classList.remove('hlc-grabbing')
+    // swallow the click that ends a drag, so letting go doesn't open a title
+    const stop = (ev) => { ev.preventDefault(); ev.stopPropagation() }
+    window.addEventListener('click', stop, { capture: true, once: true })
+    setTimeout(() => window.removeEventListener('click', stop, true), 80)
+    const [x0, t0] = d.pts[0], [x1, t1] = d.pts[d.pts.length - 1]
+    let v = t1 > t0 ? (x1 - x0) / (t1 - t0) : 0
+    const glide = () => {
+      if (Math.abs(v) < 0.02) { d.row.style.scrollSnapType = d.snap || ''; d.row.style.scrollBehavior = ''; return }
+      d.row.scrollLeft -= v * 16
+      v *= 0.94
+      requestAnimationFrame(glide)
+    }
+    requestAnimationFrame(glide)
+  }, true)
+  document.addEventListener('dragstart', (e) => { if (e.target.closest && e.target.closest(ROW_SEL + ', .hlc-flow')) e.preventDefault() }, true)
 
   /* ------------------------------------------------------------- loop -- */
   let queued = false

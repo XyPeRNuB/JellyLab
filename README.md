@@ -32,7 +32,8 @@ Streaming apps are built to keep you scrolling. JellyLab is built for the person
 
 ## And the look
 
-- **3D spotlight.** A wide hero card with the title's background art, logo, rating, genres and summary, with **Watch now**, **Favorite**, **Previously** and **More info**. The neighbours tilt away in 3D. It turns by itself, pauses on hover, and you can swipe it, click the side cards or use the arrow keys.
+- **3D spotlight of what's new.** Your 12 newest additions: shows by when an episode last arrived ("New episodes · 2 days ago"), movies by when they were added. A wide hero card with the title's art, logo, rating, genres and summary, with **Watch now**, **Favorite**, **Previously** and **More info**. Drag it like a wheel with a finger or the mouse, and flick to spin past several. Trackpad side-swipes, Shift + wheel, arrow keys and the side cards work too. It turns by itself and pauses on hover.
+- **Every row drags.** Grab any row with the mouse and throw it; phones swipe as usual.
 - **Top 10 row** with big outlined numbers.
 - **A real top bar:** logo, menu with a dot under the page you're on, search, and the JellyLab menu.
 - **Everything matches:** cards with a glow on hover, red progress bars, buttons, dialogs, the sign-in page, the player and the Skip Intro button.
@@ -52,13 +53,13 @@ In [Home Lab](https://github.com/XyPeRNuB/HomeLab), install Jellyfin from the Ap
 
 1. Dashboard → General → Custom CSS:
    ```css
-   @import url("https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v2.0.0/theme/jellylab.css");
+   @import url("https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v2.1.0/theme/jellylab.css");
    ```
 2. Install **JavaScript Injector** (n00bcodr's plugin repository: `https://raw.githubusercontent.com/n00bcodr/jellyfin-plugins/main/manifest.json`), then add this script in Dashboard → JS Injector:
    ```js
    (function () {
      var s = document.createElement('script');
-     s.src = 'https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v2.0.0/theme/jellylab.js';
+     s.src = 'https://cdn.jsdelivr.net/gh/XyPeRNuB/JellyLab@v2.1.0/theme/jellylab.js';
      s.dataset.brand = 'JELLYLAB'; // the name next to the logo
      document.head.appendChild(s);
    })();
@@ -81,7 +82,6 @@ Each person can pick an accent in the JellyLab menu. To change the default for e
 
 - Settings (Spoiler Shield, ambient light, accent…) are saved per browser.
 - Only the web client gets the theme, including apps that show it (Jellyfin Media Player, the Android app). Android TV, Swiftfin and other native apps draw their own screens.
-- The spotlight picks 8 random titles once per browser session, so they don't reshuffle every time you go back to Home.
 - Skip Intro needs the [Intro Skipper](https://github.com/intro-skipper/intro-skipper) plugin; JellyLab styles its button.
 
 ## License
